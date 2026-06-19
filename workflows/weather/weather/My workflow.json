@@ -1,0 +1,161 @@
+{
+  "name": "My workflow 2",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "ea81d1f1-ee3c-4888-be3d-82f75efb4ed1",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "url": "http://api.weatherapi.com/v1/current.json",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "key",
+              "value": "205143361f254334b3863359261706 "
+            },
+            {
+              "name": "q",
+              "value": "Cairo"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        224,
+        0
+      ],
+      "id": "8f325576-3b2e-499b-acdb-01373db61f5e",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are a weather assistant.\n\nAnalyze this weather data:\n\nCity: {{ $json.location.name }}\nCountry: {{ $json.location.country }}\nTemperature: {{ $json.current.temp_c }}°C\nHumidity: {{ $json.current.humidity }}%\nCondition: {{ $json.current.condition.text }}\n\nReturn ONLY this format:\n\nWeather:\n(one short sentence)\n\nAdvice:\n(one short sentence)\n\nActivity:\n(one short sentence)\n\nDo not use markdown.\nDo not add extra explanations.\nMaximum 50 words.",
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        448,
+        0
+      ],
+      "id": "da151206-9754-4581-a1e8-83bc12a3d517",
+      "name": "Basic LLM Chain"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        528,
+        208
+      ],
+      "id": "bdffd83f-eda6-41ca-b53e-95d401b22003",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "V34gmGlwVTPLp3eY",
+          "name": "Google Gemini(PaLM) Api account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "engmohamedali409@gmail.com",
+        "subject": "=wather to day",
+        "message": "={{ $json.text }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        800,
+        0
+      ],
+      "id": "bc6cc8fa-150a-4e52-8eb7-99ebe5ff56ab",
+      "name": "Send a message",
+      "webhookId": "c9cfc3a8-328f-4fe9-b159-832356dd1ff8",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "unvrszYQSPcCAtFC",
+          "name": "Gmail OAuth2 API"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "448ffb88-acc1-4663-8529-805e2dc987c4",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "fcb1723a29f716c7a674c8750ecc829b3bd91150f043834cd89c0ae48cd3c5dd"
+  },
+  "nodeGroups": [],
+  "id": "Jv0bWUfwyN7Paa1U",
+  "tags": []
+}

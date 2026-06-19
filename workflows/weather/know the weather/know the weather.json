@@ -1,0 +1,275 @@
+{
+  "name": "know the weather",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "message",
+          "callback_query"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        0,
+        0
+      ],
+      "id": "dd7a854d-93cb-447f-9b27-9d1dd499c4cd",
+      "name": "Telegram Trigger",
+      "webhookId": "c2052233-dc34-4bac-a078-12db021fd6ee",
+      "credentials": {
+        "telegramApi": {
+          "id": "CNNRQ8Os3gfvsdIn",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $json.message.chat.id }}",
+        "text": "🌍 Choose your city:",
+        "replyMarkup": "inlineKeyboard",
+        "inlineKeyboard": {
+          "rows": [
+            {
+              "row": {
+                "buttons": [
+                  {
+                    "text": "Cairo",
+                    "additionalFields": {
+                      "callback_data": "Cairo"
+                    }
+                  },
+                  {
+                    "text": "Alexandria",
+                    "additionalFields": {
+                      "callback_data": "Alexandria"
+                    }
+                  },
+                  {
+                    "text": "Giza",
+                    "additionalFields": {
+                      "callback_data": "Giza"
+                    }
+                  },
+                  {
+                    "text": "London",
+                    "additionalFields": {
+                      "callback_data": "London"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        208,
+        0
+      ],
+      "id": "c1a5802a-724f-4f0d-9d79-b1cfa422fce3",
+      "name": "Send a text message",
+      "webhookId": "e1ad828d-bb83-4110-a7ca-d0f45ee0d850",
+      "credentials": {
+        "telegramApi": {
+          "id": "CNNRQ8Os3gfvsdIn",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "http://api.weatherapi.com/v1/current.json",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "key",
+              "value": "205143361f254334b3863359261706 "
+            },
+            {
+              "name": "q",
+              "value": "Cairo"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        448,
+        -16
+      ],
+      "id": "5ebd67a2-7d22-4721-89bb-b6532acd3c9f",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are a weather assistant.\n\nAnalyze this weather data:\n\nCity: {{ $json.location.name }}\nCountry: {{ $json.location.country }}\nTemperature: {{ $json.current.temp_c }}°C\nHumidity: {{ $json.current.humidity }}%\nCondition: {{ $json.current.condition.text }}\n\nReturn ONLY this format:\n\nWeather:\n(one short sentence)\n\nAdvice:\n(one short sentence)\n\nActivity:\n(one short sentence)\n\nDo not use markdown.\nDo not add extra explanations.\nMaximum 50 words.",
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        672,
+        -16
+      ],
+      "id": "6c0664fa-d4ea-441b-9ad8-9aa4e968c049",
+      "name": "Basic LLM Chain"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        720,
+        192
+      ],
+      "id": "fbee4e9a-aa7d-4398-b031-a70438bcd26c",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "V34gmGlwVTPLp3eY",
+          "name": "Google Gemini(PaLM) Api account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "engmohamedali409@gmail.com",
+        "subject": "=wather to day",
+        "message": "={{ $json.text }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        992,
+        -16
+      ],
+      "id": "6c102050-0e59-402e-9d25-44b82aae1f6f",
+      "name": "Send a message",
+      "webhookId": "c9cfc3a8-328f-4fe9-b159-832356dd1ff8",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "unvrszYQSPcCAtFC",
+          "name": "Gmail OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "text": "={{ $json.text }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        944,
+        144
+      ],
+      "id": "6811f8ac-a577-4b34-909d-30a1fb567246",
+      "name": "Send a text message1",
+      "webhookId": "f37bc528-44cc-4947-a5e5-b5868db4bb5e",
+      "credentials": {
+        "telegramApi": {
+          "id": "CNNRQ8Os3gfvsdIn",
+          "name": "Telegram account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Send a text message1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a text message": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "0077bda5-df7b-4dca-bc0c-5769628bd110",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "fcb1723a29f716c7a674c8750ecc829b3bd91150f043834cd89c0ae48cd3c5dd"
+  },
+  "nodeGroups": [],
+  "id": "NeQdWC1MXfPngJjn",
+  "tags": []
+}
