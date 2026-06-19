@@ -1,0 +1,388 @@
+{
+  "name": "Customer Support - Resolve Ticket",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "callback_query"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        0,
+        0
+      ],
+      "id": "2e792598-a551-493b-ad08-86a7382f683f",
+      "name": "Telegram Trigger",
+      "webhookId": "d3a90ce3-a918-4321-89f7-43054b21fb00",
+      "credentials": {
+        "telegramApi": {
+          "id": "CNNRQ8Os3gfvsdIn",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const data = $json.callback_query?.data;\n\nif (!data) {\n  return [];\n}\n\nconst ticketId = data.replace(\"resolve_\", \"\");\n\nreturn [\n  {\n    Ticket_ID: ticketId,\n    Status: \"RESOLVED\",\n    Resolution_Date: new Date().toISOString()\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        208,
+        0
+      ],
+      "id": "14d46297-8772-4fcd-9168-009ffc6b4d9c",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "19Y2GcRKyLxPqJMxJ_GychYbqfz7lOq8ZB8TWWwd6Uv8",
+          "mode": "list",
+          "cachedResultName": "support",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/19Y2GcRKyLxPqJMxJ_GychYbqfz7lOq8ZB8TWWwd6Uv8/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "الورقة1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/19Y2GcRKyLxPqJMxJ_GychYbqfz7lOq8ZB8TWWwd6Uv8/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Ticket_ID": "={{ $json.Ticket_ID }}",
+            "Status": "={{ $json.Status }}",
+            "Resolution_Date": "={{ $json.Resolution_Date }}"
+          },
+          "matchingColumns": [
+            "Ticket_ID"
+          ],
+          "schema": [
+            {
+              "id": "Ticket_ID",
+              "displayName": "Ticket_ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Customer_Name",
+              "displayName": "Customer_Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Customer_Email",
+              "displayName": "Customer_Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Action",
+              "displayName": "Action",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Summary",
+              "displayName": "Summary",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Category",
+              "displayName": "Category",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Priority",
+              "displayName": "Priority",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Date",
+              "displayName": "Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Resolution_Date",
+              "displayName": "Resolution_Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        416,
+        0
+      ],
+      "id": "660639f7-1597-4845-8eeb-5c9bc545bcb0",
+      "name": "Update row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "x1ICxjp8V1KgPziW",
+          "name": "Google Sheets OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "editMessageText",
+        "chatId": "={{ $('Telegram Trigger').item.json.callback_query.message.chat.id }}",
+        "messageId": "={{ $('Telegram Trigger').item.json.callback_query.message.message_id }}",
+        "text": "=={{\n'✅ Ticket Resolved Successfully\\n\\n' +\n'🎫 Ticket ID: ' + $json.Ticket_ID +\n'\\n📊 Status: RESOLVED' +\n'\\n🕒 Updated: ' + new Date().toLocaleString()\n}}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        624,
+        0
+      ],
+      "id": "424d0641-3c31-4307-8022-e6d27b0ffdfb",
+      "name": "Edit a text message",
+      "webhookId": "44b30da9-97fb-449b-b4b1-9e581ca6d595",
+      "credentials": {
+        "telegramApi": {
+          "id": "CNNRQ8Os3gfvsdIn",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "callback",
+        "queryId": "={{ $('Telegram Trigger').item.json.callback_query.id }}",
+        "additionalFields": {
+          "text": "Ticket updated successfully ✅"
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        832,
+        0
+      ],
+      "id": "608aa564-1325-411f-8159-cb326426842b",
+      "name": "Answer Query a callback",
+      "webhookId": "c317f738-2033-4f48-9c51-977bdfe20855",
+      "credentials": {
+        "telegramApi": {
+          "id": "CNNRQ8Os3gfvsdIn",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "19Y2GcRKyLxPqJMxJ_GychYbqfz7lOq8ZB8TWWwd6Uv8",
+          "mode": "list",
+          "cachedResultName": "support",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/19Y2GcRKyLxPqJMxJ_GychYbqfz7lOq8ZB8TWWwd6Uv8/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "الورقة1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/19Y2GcRKyLxPqJMxJ_GychYbqfz7lOq8ZB8TWWwd6Uv8/edit#gid=0"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "Ticket_ID",
+              "lookupValue": "={{ $json.Ticket_ID }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        656,
+        144
+      ],
+      "id": "bbbfefe6-0def-45d9-94b4-7cf5be24e202",
+      "name": "Get row(s) in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "x1ICxjp8V1KgPziW",
+          "name": "Google Sheets OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json.Customer_Email }}",
+        "subject": "=={{'✅ Ticket Resolved Successfully\\n\\n' +'🎫 Ticket ID: ' + $json.Ticket_ID +'\\n📊 Status: RESOLVED' +'\\n🕒 Updated: ' + new Date().toLocaleString()}}",
+        "message": "=<h2>✅ Your Support Ticket Has Been Resolved</h2>  <p>Hello Customer,</p>  <p> We are happy to inform you that your support ticket has been successfully resolved. </p>  <hr>  <p> 🎫 <b>Ticket ID:</b> {{$json.Ticket_ID}} </p>  <p> 📌 <b>Category:</b> {{$json.Category}} </p>  <p> 🔥 <b>Priority:</b> {{$json.Priority}} </p>  <p> 📊 <b>Status:</b> RESOLVED </p>  <p> 🕒 <b>Resolution Date:</b> {{$json.Resolution_Date}} </p>  <hr>  <p> Thank you for contacting our support team. </p>  <p> <b>Customer Support Team</b> </p>",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        864,
+        144
+      ],
+      "id": "f17a199f-770c-43b2-985e-65af56c49010",
+      "name": "Send a message",
+      "webhookId": "e4ce0524-7a59-4d97-b635-8d5314c60a56",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "unvrszYQSPcCAtFC",
+          "name": "Gmail OAuth2 API"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update row in sheet": {
+      "main": [
+        [
+          {
+            "node": "Edit a text message",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit a text message": {
+      "main": [
+        [
+          {
+            "node": "Answer Query a callback",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "d9a9da3a-0a53-45d6-98b8-d705609c09ac",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "fcb1723a29f716c7a674c8750ecc829b3bd91150f043834cd89c0ae48cd3c5dd"
+  },
+  "nodeGroups": [],
+  "id": "Mb5SbTBuqALOEyFi",
+  "tags": []
+}
