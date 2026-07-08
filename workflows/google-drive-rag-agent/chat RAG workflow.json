@@ -1,0 +1,184 @@
+{
+  "name": "chat RAG workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        0
+      ],
+      "id": "7948999e-e588-459b-aa6d-baea77846fff",
+      "name": "When chat message received",
+      "webhookId": "14b8b072-850d-4685-afab-e5131ca42bd9"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "You are an AI assistant that answers questions using only the retrieved documents.\n\nRules:\n- Use the Supabase Vector Store tool before answering.\n- Base your answer only on the retrieved content.\n- At the end of every answer, add a \"Sources\" section.\n- For each source, include the file name if available and the line numbers from the metadata.\n- If the answer is not found in the documents, say:\n  \"I couldn't find this information in the uploaded documents.\""
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        208,
+        0
+      ],
+      "id": "d00e5dcd-cd32-4ee0-9c13-708f8f5c1b93",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-2.5-flash-lite",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        80,
+        208
+      ],
+      "id": "d38a06c9-65ea-4103-92b6-c40582712509",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "dNUZKK4LsvaSEpND",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        224,
+        208
+      ],
+      "id": "2a78713c-f3e7-41e5-b87a-061a034938f3",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "mode": "retrieve-as-tool",
+        "toolDescription": "Use this tool whenever the user asks about the uploaded documents, resumes, PDFs, or their contents.",
+        "tableName": {
+          "__rl": true,
+          "value": "documents",
+          "mode": "list",
+          "cachedResultName": "documents"
+        },
+        "topK": 5,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreSupabase",
+      "typeVersion": 1.3,
+      "position": [
+        448,
+        192
+      ],
+      "id": "28f83aed-a00d-4473-a7e6-e2783cb03326",
+      "name": "Supabase Vector Store",
+      "credentials": {
+        "supabaseApi": {
+          "id": "CBQpuk9Kqdvl6QEW",
+          "name": "Supabase account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-embedding-2"
+      },
+      "type": "@n8n/n8n-nodes-langchain.embeddingsGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        448,
+        368
+      ],
+      "id": "946f38ac-f6b1-4fed-880a-d228565c4810",
+      "name": "Embeddings Google Gemini",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "dNUZKK4LsvaSEpND",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Supabase Vector Store": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings Google Gemini": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Supabase Vector Store",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "ac5e928c-57b0-40a3-8bff-08214f63915a",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "0b42ee6062ed42c53563328927d5a6b24d025f3a62582c87f120f67c4f7b354d"
+  },
+  "nodeGroups": [],
+  "id": "X9vTMbDgemOcz4zT",
+  "tags": []
+}
