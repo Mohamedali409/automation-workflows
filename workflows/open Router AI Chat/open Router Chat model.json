@@ -1,0 +1,91 @@
+{
+  "name": "open Router Chat model",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        0
+      ],
+      "id": "f1101dde-5b07-4e21-a945-4df623ad5bb2",
+      "name": "When chat message received",
+      "webhookId": "d078d8bd-888d-4467-8e41-6cd96e9a1f62"
+    },
+    {
+      "parameters": {
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        208,
+        0
+      ],
+      "id": "2c93e599-61e4-4963-b745-296ce3cd1c00",
+      "name": "Basic LLM Chain"
+    },
+    {
+      "parameters": {
+        "model": "openrouter/free",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        240,
+        192
+      ],
+      "id": "a5c25780-86d0-4af0-a174-0aaf3ecbbe6c",
+      "name": "OpenRouter Chat Model",
+      "credentials": {
+        "openRouterApi": {
+          "id": "8zJgpBZ7eSKMtVdj",
+          "name": "OpenRouter account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenRouter Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "be062ca8-cb91-4409-a393-1118357201d8",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "0b42ee6062ed42c53563328927d5a6b24d025f3a62582c87f120f67c4f7b354d"
+  },
+  "nodeGroups": [],
+  "id": "nyuoeoloDI1c3RtF",
+  "tags": []
+}
